@@ -26,3 +26,25 @@ LINE_COUNT=$(wc -l < "$FASTQ_FILE")
 READ_COUNT=$((LINE_COUNT / 4))
 
 echo "Number of reads in $FASTQ_FILE: $READ_COUNT"
+
+# Pull out the 2 lines of sequence from FASTQ file & trim newline
+SEQUENCE=$(awk 'NR==2 || NR==6' $FASTQ_FILE | tr -d '\n')
+
+# Count number of characters in sequence
+TOTAL_BASE_COUNT="${#SEQUENCE}"
+echo "Total number of bases in $FASTQ_FILE: $TOTAL_BASE_COUNT"
+
+# Use regular expression to pull out all the Gs & Cs
+ONLY_GC="${SEQUENCE//[^G^C]/}"
+# Count every G and C
+GC_COUNT="${#ONLY_GC}"
+echo "Total number of Gs and Cs in $FASTQ_FILE: $GC_COUNT"
+
+# Alternate way to count total occurances of Gs & Cs
+# -o for only match string
+# wc -l for count whole characters in the line
+GC_COUNT2=$(grep -o '[^G^C]' <<< "$SEQUENCE" | wc -l)
+
+# Calculate GC percentage to 2 decimal places
+GC_PERCENT=$(awk "BEGIN {printf \"%.2f\", $GC_COUNT / $TOTAL_BASE_COUNT * 100}")
+echo "Percentage of Gs and Cs in $FASTQ_FILE: $GC_PERCENT%"
